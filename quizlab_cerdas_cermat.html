@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuizLab — Cerdas Cermat</title>
+<style>
+:root{color-scheme:dark;--bg:#101018;--panel:#191923;--panel2:#20202d;--line:#303044;--text:#f3f1fa;--muted:#aaa7bd;--accent:#a78bfa;--accent2:#8b5cf6;--good:#4ade80;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#292044 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif}
+header{max-width:1100px;margin:auto;padding:28px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--accent)}.sub{color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:16px 22px 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button,.filelabel{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:650}
+button:hover,.filelabel:hover{border-color:var(--accent)}button.primary{background:var(--accent2);border-color:var(--accent2);color:white}button:disabled{opacity:.4;cursor:not-allowed}
+.tab.active{background:#332650;border-color:#7656ba;color:#e9ddff}
+.panel{background:rgba(25,25,35,.96);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 14px 40px #0002}
+h1,h2,h3,p{margin-top:0}h1{font-size:26px;letter-spacing:-.7px;margin-bottom:5px}h2{font-size:19px;margin-bottom:8px}h3{font-size:16px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input[type=text],textarea,select{width:100%;background:#11111a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{min-height:250px;resize:vertical;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .fit{flex:0 0 auto}
+.hint{color:var(--muted);font-size:13px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{background:#12121b;border:1px solid var(--line);padding:10px 13px;border-radius:10px;min-width:110px}.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}.notice{padding:11px 13px;border-radius:10px;background:#242039;border:1px solid #49396d;color:#ded2ff;margin:12px 0;font-size:13px}
+.error{background:#351c27;border-color:#743449;color:#ffc4d0}.success{background:#183124;border-color:#2e6845;color:#b9f6cb}
+.question{font-size:20px;font-weight:700;margin:16px 0}.options{display:grid;gap:10px}.option{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:13px;border-radius:12px;background:#151520}.option .letter{flex:0 0 28px;height:28px;border-radius:8px;background:#29263a;display:grid;place-items:center;color:#d8c9ff}.option.selected{border-color:var(--accent);background:#29213c}.option.correct{border-color:var(--good);background:#183124}.option.wrong{border-color:var(--bad);background:#351c27}
+.progress{height:7px;background:#303044;border-radius:9px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:var(--accent);width:0}
+.footer{display:flex;justify-content:space-between;gap:10px;margin-top:18px;align-items:center}.reviewitem{padding:13px 0;border-bottom:1px solid var(--line)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:3px 7px;border-radius:20px}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}main{padding:12px}.panel{padding:15px}.question{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Quiz<span>Lab</span></div><div class="sub">Pembuat kuis pilihan ganda • Cerdas Cermat SMA</div></div><div class="tag">Offline • Satu file HTML</div></header>
+<main>
+<div class="tabs">
+<button class="tab active" id="tabImport" onclick="showTab('import')">1. Masukkan soal</button>
+<button class="tab" id="tabQuiz" onclick="showTab('quiz')">2. Kerjakan kuis</button>
+<button class="tab" id="tabReview" onclick="showTab('review')">3. Hasil & pembahasan</button>
+</div>
+<section id="importView">
+<div class="panel">
+<h1>Buat kuis dari banyak soal sekaligus</h1>
+<p class="hint">Tempel semua soal dalam satu format teks. Aplikasi akan membaca nomor, pilihan A–D, dan kunci jawaban secara otomatis.</p>
+<div class="row">
+<div><label for="quizTitle">Nama kuis</label><input id="quizTitle" type="text" value="Cerdas Cermat SMA"></div>
+<div><label for="subject">Bidang ilmu</label><select id="subject"><option>Gabungan</option><option>Biologi</option><option>Ekonomi</option><option>Informatika</option><option>Geografi</option><option>Astronomi</option></select></div>
+</div>
+<label for="bulk">Tempel format soal di sini</label>
+<textarea id="bulk" spellcheck="false" placeholder="1. Siapa Bapak Genetika?
+A. Charles Darwin
+B. Gregor Mendel
+C. Louis Pasteur
+D. Robert Hooke
+Kunci: B
+
+2. Alat untuk mengukur pH adalah ...
+A. Barometer
+B. Higrometer
+C. pH meter
+D. Termometer
+Kunci: C"></textarea>
+<div class="row" style="margin-top:12px">
+<label class="filelabel fit" for="fileInput">Pilih file .txt</label><input id="fileInput" type="file" accept=".txt,text/plain" class="hidden">
+<button class="fit" onclick="loadExample()">Isi contoh</button>
+<button class="primary fit" onclick="parseQuestions()">Periksa & muat soal</button>
+</div>
+<div id="parseMessage" class="notice hidden"></div>
+<div class="stats" id="stats" style="display:none">
+<div class="stat"><b id="countValid">0</b><span>Soal terbaca</span></div><div class="stat"><b id="countBad">0</b><span>Soal bermasalah</span></div>
+</div>
+<div id="previewWrap" class="hidden">
+<h2>Pratinjau soal</h2><div id="preview" class="hint"></div>
+<div class="row" style="margin-top:16px"><label class="fit"><input type="checkbox" id="shuffle" checked> Acak urutan soal</label><label class="fit"><input type="checkbox" id="showInstant"> Tampilkan benar/salah setelah menjawab</label><button class="primary fit" onclick="startQuiz()">Mulai kuis →</button></div>
+</div>
+</div>
+<div class="panel">
+<h2>Format penulisan yang didukung</h2>
+<pre class="hint" style="white-space:pre-wrap;font-family:ui-monospace,monospace">1. Teks pertanyaan
+A. Pilihan pertama
+B. Pilihan kedua
+C. Pilihan ketiga
+D. Pilihan keempat
+Kunci: B
+Pembahasan: Penjelasan jawaban (opsional)
+
+2. Pertanyaan berikutnya
+A. ...
+B. ...
+C. ...
+D. ...
+Jawaban: D</pre>
+<p class="hint">Nomor soal boleh memakai "1." atau "1)". Kunci bisa ditulis "Kunci: A", "Jawaban: A", atau "Ans: A". Baris pembahasan bersifat opsional.</p>
+</div>
+</section>
+<section id="quizView" class="hidden">
+<div class="panel">
+<div class="row"><div><div class="sub" id="quizName">Kuis</div><h2 id="counter">Soal 1 dari 1</h2></div><div class="fit tag" id="scoreLive">Benar: 0</div></div>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="question" id="questionText"></div>
+<div class="options" id="options"></div>
+<div id="feedback" class="notice hidden"></div>
+<div class="footer"><button onclick="quitQuiz()">← Kembali</button><button class="primary" id="nextBtn" onclick="nextQuestion()" disabled>Berikutnya →</button></div>
+</div>
+</section>
+<section id="reviewView" class="hidden">
+<div class="panel">
+<h1 id="resultTitle">Hasil kuis</h1><p class="hint" id="resultSubtitle"></p>
+<div class="stats"><div class="stat"><b id="finalScore">0/0</b><span>Jawaban benar</span></div><div class="stat"><b id="percent">0%</b><span>Nilai</span></div><div class="stat"><b id="wrongCount">0</b><span>Perlu dipelajari</span></div></div>
+<div class="row"><button class="primary fit" onclick="restartQuiz()">Ulangi kuis</button><button class="fit" onclick="showTab('import')">Edit / tambah soal</button></div>
+</div>
+<div class="panel"><h2>Pembahasan jawaban</h2><div id="reviewList"></div></div>
+</section>
+</main>
+<script>
+let questions=[],badCount=0,quiz=[],current=0,answers=[],instant=false,finished=false;
+const $=id=>document.getElementById(id);
+function showTab(name){
+ ['import','quiz','review'].forEach(t=>{$(t+'View').classList.toggle('hidden',t!==name);$('tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('active',t===name)});
+}
+function loadExample(){
+ $('bulk').value=`1. Siapa Bapak Genetika?
+A. Charles Darwin
+B. Gregor Mendel
+C. Louis Pasteur
+D. Robert Hooke
+Kunci: B
+Pembahasan: Gregor Mendel dikenal melalui penelitian pewarisan sifat pada tanaman ercis.
+
+2. Alat untuk mengukur pH larutan adalah ...
+A. Barometer
+B. Higrometer
+C. pH meter
+D. Termometer
+Kunci: C
+
+3. Siapakah pencipta bahasa pemrograman Python?
+A. Dennis Ritchie
+B. James Gosling
+C. Guido van Rossum
+D. Bjarne Stroustrup
+Kunci: C`;
+}
+$('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f)$('bulk').value=await f.text()});
+function parseQuestions(){
+ const raw=$('bulk').value.replace(/\r/g,'').trim();
+ if(!raw){message('Masukkan soal terlebih dahulu.','error');return}
+ const chunks=raw.split(/(?=^\s*\d+\s*[.)]\s*)/m).filter(x=>x.trim());
+ let good=[],bad=[];
+ chunks.forEach(chunk=>{
+  const lines=chunk.split('\n').map(x=>x.trim()).filter(Boolean);
+  const first=lines.shift()||'';
+  const q=first.replace(/^\d+\s*[.)]\s*/,'').trim();
+  let opts={},key='',explain=[];
+  lines.forEach(line=>{
+   let m=line.match(/^([A-D])\s*[.)\-:]\s*(.+)$/i);
+   if(m)opts[m[1].toUpperCase()]=m[2].trim();
+   else if((m=line.match(/^(?:kunci|jawaban|ans(?:wer)?)\s*[:\-]\s*([A-D])/i)))key=m[1].toUpperCase();
+   else if((m=line.match(/^(?:pembahasan|penjelasan)\s*[:\-]\s*(.*)$/i))) {if(m[1])explain.push(m[1])}
+   else if(explain.length)explain.push(line);
+  });
+  if(q&&['A','B','C','D'].every(k=>opts[k])&&key)good.push({q,opts,key,explain:explain.join(' ')});
+  else bad.push(q||'Soal tidak terbaca');
+ });
+ questions=good;badCount=bad.length;
+ $('stats').style.display='flex';$('countValid').textContent=good.length;$('countBad').textContent=bad.length;
+ $('previewWrap').classList.toggle('hidden',!good.length);
+ $('preview').innerHTML=good.slice(0,5).map((x,i)=>`<div class="reviewitem"><b>${i+1}. ${esc(x.q)}</b><div class="hint">${Object.entries(x.opts).map(([k,v])=>k+'. '+esc(v)).join(' • ')}</div><span class="tag">Kunci ${x.key}</span></div>`).join('')+(good.length>5?`<p class="hint">dan ${good.length-5} soal lainnya ...</p>`:'');
+ message(good.length?`${good.length} soal berhasil dibaca.${bad.length?' '+bad.length+' soal belum lengkap atau formatnya salah.':''}`:'Belum ada soal valid. Periksa format pilihan A–D dan baris Kunci.',good.length?'success':'error');
+}
+function message(t,c){$('parseMessage').textContent=t;$('parseMessage').className='notice '+(c||'');}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function startQuiz(){
+ if(!questions.length){message('Belum ada soal valid.','error');showTab('import');return}
+ quiz=[...questions];if($('shuffle').checked)quiz.sort(()=>Math.random()-.5);
+ current=0;answers=Array(quiz.length).fill(null);instant=$('showInstant').checked;finished=false;
+ $('quizName').textContent=$('quizTitle').value||'Kuis';showTab('quiz');renderQuestion();
+}
+function renderQuestion(){
+ const q=quiz[current];$('counter').textContent=`Soal ${current+1} dari ${quiz.length}`;$('scoreLive').textContent=`Benar: ${answers.filter((a,i)=>a===quiz[i].key).length}`;
+ $('progressBar').style.width=((current)/quiz.length*100)+'%';$('questionText').textContent=q.q;$('feedback').classList.add('hidden');
+ $('options').innerHTML=Object.entries(q.opts).map(([k,v])=>`<button class="option ${answers[current]===k?'selected':''}" onclick="choose('${k}')" ${answers[current]?'disabled':''}><span class="letter">${k}</span><span>${esc(v)}</span></button>`).join('');
+ $('nextBtn').disabled=!answers[current];$('nextBtn').textContent=current===quiz.length-1?'Lihat hasil':'Berikutnya →';
+ if(answers[current]&&instant)showFeedback();
+}
+function choose(k){if(answers[current])return;answers[current]=k;renderQuestion();if(instant)showFeedback()}
+function showFeedback(){
+ const q=quiz[current],correct=answers[current]===q.key;let f=$('feedback');
+ f.className='notice '+(correct?'success':'error');
+ f.textContent=(correct?'Benar! ':'Belum tepat. Jawaban: '+q.key+'. ')+(q.explain||'');
+ $('options').querySelectorAll('button').forEach((b,i)=>{const key='ABCD'[i];if(key===q.key)b.classList.add('correct');else if(key===answers[current])b.classList.add('wrong')});
+}
+function nextQuestion(){if(!answers[current])return;if(current<quiz.length-1){current++;renderQuestion()}else finishQuiz()}
+function finishQuiz(){
+ finished=true;const correct=answers.filter((a,i)=>a===quiz[i].key).length,wrong=quiz.length-correct;
+ $('resultTitle').textContent='Kuis selesai!';$('resultSubtitle').textContent=$('quizTitle').value||'Cerdas Cermat SMA';
+ $('finalScore').textContent=`${correct}/${quiz.length}`;$('percent').textContent=Math.round(correct/quiz.length*100)+'%';$('wrongCount').textContent=wrong;
+ $('reviewList').innerHTML=quiz.map((q,i)=>{let ok=answers[i]===q.key;return `<div class="reviewitem"><div class="row"><b>${i+1}. ${esc(q.q)}</b><span class="tag">${ok?'Benar':'Salah'}</span></div><p class="hint">Jawabanmu: ${answers[i]||'Tidak dijawab'} · Kunci: <b>${q.key}</b></p>${q.explain?`<p class="hint">Pembahasan: ${esc(q.explain)}</p>`:''}</div>`}).join('');
+ $('progressBar').style.width='100%';showTab('review');
+}
+function restartQuiz(){startQuiz()}
+function quitQuiz(){showTab('import')}
+</script>
+</body>
+</html>
